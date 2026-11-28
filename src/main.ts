@@ -1,3 +1,4 @@
+import 'pixi.js/unsafe-eval'; // evita eval/new Function (CSP estrictas)
 import './ui/style.css';
 import { Game } from './core/game';
 import { LEVELS } from './levels';
