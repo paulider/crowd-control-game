@@ -104,7 +104,7 @@ describe('Herramientas', () => {
     sim.addArrow(320, 720, 260, 690); // abajo -> izquierda/arriba
     const s = run(sim);
     expect(s.pending).toBe(0);
-    expect(s.score).toBeGreaterThan(base.score + 1.0);
+    expect(s.score).toBeGreaterThan(base.score + 4.0);
   });
 
   it('flecha en 8 orientaciones cambia la distribución', () => {

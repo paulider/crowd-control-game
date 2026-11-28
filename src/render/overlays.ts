@@ -123,7 +123,7 @@ export class ToolRenderer {
   /** Flecha pintada en el suelo (franja de color + chevrons blancos), como la referencia. */
   private drawArrow(g: Graphics, x: number, y: number, dx: number, dy: number, col: number, alpha: number, time: number): void {
     const nx = -dy, ny = dx;
-    const back = 34, fwd = 46, hw = 15;
+    const back = 38, fwd = 52, hw = 17;
     const S = (wx: number, wy: number): [number, number] => [px(wx), py(wy)];
     const p0 = S(x - dx * back + nx * hw, y - dy * back + ny * hw);
     const p1 = S(x + dx * fwd + nx * hw, y + dy * fwd + ny * hw);
@@ -133,8 +133,9 @@ export class ToolRenderer {
     const p2 = S(x + dx * fwd - nx * hw, y + dy * fwd - ny * hw);
     const p3 = S(x - dx * back - nx * hw, y - dy * back - ny * hw);
     const outline = [...p0, ...p1, ...h0, ...tip, ...h1, ...p2, ...p3];
-    g.poly(outline).fill({ color: col, alpha: 0.62 * alpha });
-    g.poly(outline).stroke({ width: 2, color: 0xffffff, alpha: 0.55 * alpha, join: 'round' });
+    g.poly(outline).stroke({ width: 10, color: col, alpha: 0.22 * alpha, join: 'round' });
+    g.poly(outline).fill({ color: col, alpha: 0.78 * alpha });
+    g.poly(outline).stroke({ width: 2.4, color: 0xffffff, alpha: 0.85 * alpha, join: 'round' });
     // chevrons animados
     const phase = (time * 0.9) % 1;
     for (let k = 0; k < 3; k++) {

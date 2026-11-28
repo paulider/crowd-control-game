@@ -32,5 +32,11 @@ Referencia obligatoria: `docs/references/CROWD_CONTROL_ESTILO_01_REFERENCIA.png`
 ## Convenciones UI
 Paneles compactos, esquinas 10–22 px, sombra "botón físico" inferior, tipografía del sistema en peso 800–900. HUD superior de 2 filas y toolbar inferior; nunca tapan portales (la cámara encaja el mundo entre ambos y respeta safe areas).
 
+## v0.2 — salto gráfico
+- Texturas Canvas 2D generadas al arrancar: bolas de follaje (420 hojas sombreadas, luz arriba-izquierda, flores), sombras suaves radiales, gradientes, grano de piedra en mosaico, iluminación global (sol cálido + viñeta).
+- Árboles por lóbulos, olivo plateado, setos en muros, lavanda; resplandor de color de cada portal y halos de farolas.
+- Losas con bisel, sombras de muros (sol arriba-izquierda), fachada con sillería, ventanas iluminadas y toldo del café.
+- Peatones: 32 variantes (mochila, bandolera, gorra, vestido, calzado), sombreado lateral y sombra suave; escala 1.25.
+
 ## Pendiente (M3)
 Pulido de copas de árbol y olivo, texturas de fachada más ricas, variantes de peatón con más siluetas (mochilas, vestidos), partículas en llegadas correctas.

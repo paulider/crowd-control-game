@@ -5,7 +5,7 @@ import { EXIT_IDS } from '../levels/types';
 import { AGENT_RADIUS, CELL, NavGrid } from '../navigation/grid';
 import { FlowField } from '../navigation/flowfield';
 import {
-  ARROW_MIN_DRAG, ARROW_RADIUS, BARRIER_HALF_THICK, BARRIER_MAX, BARRIER_MIN, MAX_ARROW_SLOTS,
+  ARROW_CORE, ARROW_MIN_DRAG, ARROW_RADIUS, BARRIER_HALF_THICK, BARRIER_MAX, BARRIER_MIN, MAX_ARROW_SLOTS,
   clampSegment, type Arrow, type Barrier, type Validation,
 } from '../tools/tools';
 
@@ -76,6 +76,11 @@ export class Simulation {
   readonly bornAt: Float32Array;
   readonly seen: Uint8Array;
   readonly cooldown: Float32Array;
+  /** Intentos de lectura por agente y slot de flecha (8 slots). */
+  readonly arrowTries: Uint8Array;
+  /** Slot de la flecha que el agente sigue físicamente (255 = ninguna) y tiempo restante. */
+  readonly follow: Uint8Array;
+  readonly followT: Float32Array;
   readonly compliance: Float32Array;
   readonly stuckT: Float32Array;
   readonly progMark: Float32Array;
@@ -127,6 +132,8 @@ export class Simulation {
     this.state = new Uint8Array(n);
     this.spawnAt = new Float32Array(n); this.bornAt = new Float32Array(n);
     this.seen = new Uint8Array(n); this.cooldown = new Float32Array(n);
+    this.arrowTries = new Uint8Array(n * 8);
+    this.follow = new Uint8Array(n).fill(255); this.followT = new Float32Array(n);
     this.compliance = new Float32Array(n);
     this.stuckT = new Float32Array(n); this.progMark = new Float32Array(n);
     this.progT = new Float32Array(n); this.ghostT = new Float32Array(n);
@@ -162,7 +169,7 @@ export class Simulation {
         this.pref[k] = prefs[k];
         this.target[k] = prefs[k];
         this.speed[k] = this.rng.range(38, 52);
-        this.compliance[k] = this.rng.next() < 0.1 ? 0 : this.rng.range(0.75, 0.97);
+        this.compliance[k] = this.rng.next() < 0.05 ? 0 : this.rng.range(0.86, 1);
         this.variant[k] = this.rng.int(65536);
         this.walkPhase[k] = this.rng.next() * Math.PI * 2;
         this.state[k] = AgentState.Pending;
@@ -254,6 +261,16 @@ export class Simulation {
         if (esc) { dx = esc.x - px; dy = esc.y - py; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l; escaping = true; }
       } else if (field.sample(px, py, tmp)) {
         dx = tmp.x; dy = tmp.y;
+        // Seguir físicamente la flecha aceptada mientras se está en su zona central.
+        if (this.followT[i] > 0) {
+          this.followT[i] -= DT;
+          const a = this.arrowBySlot(this.follow[i]);
+          if (a && Math.hypot(px - a.x, py - a.y) < ARROW_CORE) {
+            const bx = dx * 0.4 + a.dx * 0.6, by = dy * 0.4 + a.dy * 0.6;
+            const bl = Math.hypot(bx, by);
+            if (bl > 0.2) { dx = bx / bl; dy = by / bl; }
+          }
+        }
       }
 
       // Separación local
@@ -470,18 +487,31 @@ export class Simulation {
       if (this.seen[i] & bit) continue;
       const d = Math.hypot(px - a.x, py - a.y);
       if (d > ARROW_RADIUS) continue;
-      this.seen[i] |= bit; // una sola interpretación por flecha => sin oscilaciones
-      const p = this.compliance[i] * (1 - 0.55 * (d / ARROW_RADIUS));
+      // Hasta 3 lecturas por flecha; al aceptar (o agotar intentos) queda fijada => sin oscilaciones.
+      const ti = i * 8 + a.slot;
+      this.arrowTries[ti]++;
+      if (this.arrowTries[ti] >= 3) this.seen[i] |= bit;
+      const p = this.compliance[i] * (1 - 0.3 * (d / ARROW_RADIUS));
       if (this.rng.next() >= p) continue;
-      const best = this.bestExitForDirection(px, py, a.dx, a.dy, 0.3);
-      if (best >= 0 && best !== this.target[i]) {
-        this.target[i] = best;
-        this.cooldown[i] = 1.5;
-        this.stuckT[i] = 0;
-        this.progMark[i] = 1e9;
+      this.seen[i] |= bit;
+      const best = this.bestExitForDirection(px, py, a.dx, a.dy, 0.05);
+      if (best >= 0) {
+        if (best !== this.target[i]) {
+          this.target[i] = best;
+          this.stuckT[i] = 0;
+          this.progMark[i] = 1e9;
+        }
+        this.follow[i] = a.slot;
+        this.followT[i] = 1.6;
+        this.cooldown[i] = 1.2;
       }
       return;
     }
+  }
+
+  private arrowBySlot(slot: number): Arrow | undefined {
+    for (const a of this.arrows) if (a.slot === slot) return a;
+    return undefined;
   }
 
   /** Salida alcanzable cuyo camino desde (x,y) arranca más alineado con (dx,dy). */
@@ -586,7 +616,7 @@ export class Simulation {
     while (used.has(slot) && slot < MAX_ARROW_SLOTS) slot++;
     // liberar el bit del slot para todos los agentes
     const mask = ~(1 << slot) & 0xff;
-    for (let i = 0; i < this.total; i++) this.seen[i] &= mask;
+    for (let i = 0; i < this.total; i++) { this.seen[i] &= mask; this.arrowTries[i * 8 + slot] = 0; if (this.follow[i] === slot) this.followT[i] = 0; }
     const a: Arrow = { id: this.nextToolId++, slot, x, y, dx: dx / l, dy: dy / l, hintExit: -1 };
     a.hintExit = this.bestExitForDirection(x, y, a.dx, a.dy, -1);
     this.arrows.push(a);
@@ -599,7 +629,7 @@ export class Simulation {
     if (!a || !this.validateArrow(x, y, a.dx, a.dy).ok) return false;
     a.x = x; a.y = y;
     const mask = ~(1 << a.slot) & 0xff;
-    for (let i = 0; i < this.total; i++) this.seen[i] &= mask;
+    for (let i = 0; i < this.total; i++) { this.seen[i] &= mask; this.arrowTries[i * 8 + a.slot] = 0; }
     a.hintExit = this.bestExitForDirection(x, y, a.dx, a.dy, -1);
     this.onToolsChanged(false);
     return true;

@@ -5,7 +5,7 @@
 | Escenario | Semilla | Resultado | Duración ronda | stuck >2 s | stuck >5 s |
 | --- | --- | --- | --- | --- | --- |
 | Sin herramientas | 1 / 2 / 3 / 12345 | 100/100/100/100 por puerta · nota 2.5 | 110–112 s | 0 | 0 |
-| 3 flechas hacia A | 4242 | A 240 · B 52 · C 54 · D 54 · nota 6.0 | 110 s | 0 | 0 |
+| 3 flechas hacia A (v0.2, flechas reforzadas) | 4242 | A 351 · B 17 · C 20 · D 12 · nota 8.8 | 110 s | 0 | 0 |
 | Barrera en ruta | 99 | 400/400 resueltos | — | — | ≤ 4 (test) |
 | Salida B sellada con barrera | 2024 | B = 0, 400/400 resueltos por otras | — | — | ≤ 4 (test) |
 | Flecha en 8 orientaciones | 5 | distribución cambia ≥ 10 agentes en ≥ 6/8 | — | — | — |

@@ -3,7 +3,9 @@ export type ToolKind = 'barrier' | 'arrow' | 'erase';
 export const BARRIER_HALF_THICK = 5;
 export const BARRIER_MIN = 30;
 export const BARRIER_MAX = 220;
-export const ARROW_RADIUS = 145;
+export const ARROW_RADIUS = 175;
+/** Zona central donde quien acepta la flecha la sigue físicamente. */
+export const ARROW_CORE = 110;
 export const ARROW_MIN_DRAG = 16;
 export const MAX_ARROW_SLOTS = 8;
 

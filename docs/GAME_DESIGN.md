@@ -18,14 +18,14 @@ Observar → planificar (fase *ready*, se ven las zonas donde aparecerá la gent
 | Herramienta | Gesto | Efecto |
 | --- | --- | --- |
 | Barrera | arrastrar inicio → fin (30–220 u); arrastrar una existente la mueve | Colisión física real; recalcula los flow fields. Inválida (roja) si: fuera del escenario, sobre un obstáculo, en la zona de aproximación de un portal o si crea un bolsillo sin salida. Se permite sellar el acceso a una salida: la gente se redirige a otra alcanzable. |
-| Flecha | arrastrar en la dirección deseada; arrastrar una existente la mueve | Radio de influencia 145 u. Cada persona la interpreta **una sola vez** (sin oscilaciones) con probabilidad `compliance × (1 − 0.55·d/R)`; ~10 % de la gente ignora las flechas. Si la acepta, elige la salida **alcanzable** cuyo camino arranca más alineado con la flecha. Color de la flecha = salida que indica en su centro. |
+| Flecha | arrastrar en la dirección deseada; arrastrar una existente la mueve | Radio de influencia 175 u. Hasta 3 lecturas por persona con probabilidad `compliance (0.86–1) × (1 − 0.3·d/R)`; al aceptarla queda fijada (sin oscilaciones); ~5 % ignora las flechas. Quien la acepta elige la salida **alcanzable** cuyo camino arranca más alineado con la flecha y además **sigue físicamente la flecha** 1.6 s dentro de su zona central (110 u). Color de la flecha = salida que indica en su centro. |
 | Borrar | tocar cerca del objeto | Devuelve la pieza al inventario. |
 
 Se puede editar durante la partida (pausada o en marcha). Si una barrera cae sobre peatones, salen caminando a la celda libre más cercana (sin teletransportes).
 
 ## Balance de referencia (semillas de QA)
 - Sin herramientas: 2.5 / 10 (100 por puerta).
-- 3 flechas bien orientadas hacia A: ≈ 6.0.
+- 3 flechas bien orientadas hacia A: ≈ 8.8 (v0.2; antes 6.0).
 - Combinando barreras (cerrar rutas a salidas incorrectas) + flechas se alcanzan notas altas; dejar 10.0 como reto.
 
 ## Tutorial (M6)

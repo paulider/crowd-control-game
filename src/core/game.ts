@@ -24,6 +24,7 @@ export class Game {
   private floorLayer = new Container();
   private actors = new Container();
   private foreground = new Container();
+  private lightLayer = new Container();
   private uiLayer = new Container();
   private planLayer = new Graphics();
   private debugLayer = new Graphics();
@@ -64,7 +65,7 @@ export class Game {
     });
     stage.appendChild(this.app.canvas);
     this.actors.sortableChildren = true;
-    this.world.addChild(this.groundLayer, this.planLayer, this.floorLayer, this.actors, this.foreground, this.uiLayer, this.debugLayer);
+    this.world.addChild(this.groundLayer, this.planLayer, this.floorLayer, this.actors, this.foreground, this.lightLayer, this.uiLayer, this.debugLayer);
     this.app.stage.addChild(this.world);
 
     this.bindInput(this.app.canvas);
@@ -90,11 +91,13 @@ export class Game {
     this.groundLayer.removeChildren().forEach((c) => c.destroy({ children: true }));
     this.foreground.removeChildren().forEach((c) => c.destroy({ children: true }));
     this.actors.removeChildren().forEach((c) => c.destroy({ children: true }));
+    this.lightLayer.removeChildren().forEach((c) => c.destroy({ children: true }));
     this.uiLayer.removeChildren();
     const env = buildEnvironment(level);
     this.groundLayer.addChild(env.ground);
     for (const p of env.props) this.actors.addChild(p);
     this.foreground.addChild(env.foreground);
+    this.lightLayer.addChild(env.light);
     this.badges = new GateBadges(level);
     this.uiLayer.addChild(this.badges.container);
     this.startRound(seed, null);
