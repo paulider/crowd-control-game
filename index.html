@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#1b2638" />
+    <title>CROWD CONTROL</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23203149'/%3E%3Ccircle cx='20' cy='22' r='6' fill='%2336ddf4'/%3E%3Ccircle cx='44' cy='22' r='6' fill='%23ffc93e'/%3E%3Ccircle cx='20' cy='44' r='6' fill='%23ff7a5c'/%3E%3Ccircle cx='44' cy='44' r='6' fill='%233d8bff'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <div id="app">
+      <div id="stage"></div>
+
+      <header id="hud-top" class="hud">
+        <div class="hud-row">
+          <button id="btn-menu" class="icon-btn" aria-label="Menú">
+            <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          </button>
+          <div class="level-pill"><span class="brand">CROWD CONTROL</span><span id="hud-level">PLAZA</span></div>
+          <div id="hud-objective" class="objective">
+            <span class="obj-label">OBJETIVO</span>
+            <span class="obj-gate"><i id="obj-dot"></i>SALIDA <b id="obj-id">A</b></span>
+          </div>
+        </div>
+        <div class="hud-row stats">
+          <div class="stat"><span>CORRECTOS</span><b id="st-correct">0<small>/400</small></b></div>
+          <div class="stat score"><span>PUNTOS</span><b id="st-score">0.0<small>/10</small></b></div>
+          <div class="stat"><span>OLEADA</span><b id="st-wave">1<small>/4</small></b></div>
+          <div class="stat"><span>TIEMPO</span><b id="st-time">0:00</b></div>
+        </div>
+      </header>
+
+      <div id="hint" class="hint"></div>
+      <div id="toast" class="toast"></div>
+
+      <footer id="toolbar" class="hud">
+        <div class="tools">
+          <button class="tool" data-tool="barrier" aria-label="Barrera">
+            <svg viewBox="0 0 32 32"><rect x="4" y="11" width="24" height="10" rx="2" class="fill-orange" /><path d="M8 11v10M16 11v10M24 11v10" class="stroke-dark" /><rect x="3" y="9" width="3" height="16" rx="1" class="fill-dark" /><rect x="26" y="9" width="3" height="16" rx="1" class="fill-dark" /></svg>
+            <span>Barrera</span><em id="cnt-barrier">3</em>
+          </button>
+          <button class="tool" data-tool="arrow" aria-label="Flecha">
+            <svg viewBox="0 0 32 32"><path d="M4 20 L18 20 L18 26 L29 16 L18 6 L18 12 L4 12 Z" class="fill-cyan" /><path d="M8 13l3 3-3 3M13 13l3 3-3 3" class="stroke-white" /></svg>
+            <span>Flecha</span><em id="cnt-arrow">3</em>
+          </button>
+          <button class="tool" data-tool="erase" aria-label="Borrar">
+            <svg viewBox="0 0 32 32"><path d="M6 20 L16 8 L26 16 L18 26 L10 26 Z" class="fill-pink" /><path d="M11 14 L21 22" class="stroke-white" /><path d="M6 27h20" class="stroke-dark" /></svg>
+            <span>Borrar</span>
+          </button>
+        </div>
+        <div class="controls">
+          <button id="btn-play" class="ctrl primary" aria-label="Play">
+            <svg viewBox="0 0 24 24" id="ico-play"><path d="M7 4l13 8-13 8z" /></svg>
+          </button>
+          <button id="btn-reset" class="ctrl" aria-label="Reiniciar">
+            <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" class="stroke" /></svg>
+          </button>
+          <button id="btn-speed" class="ctrl speed" aria-label="Velocidad">x1</button>
+        </div>
+      </footer>
+
+      <section id="result" class="overlay hidden" aria-live="polite">
+        <div class="card">
+          <h2>RONDA COMPLETADA</h2>
+          <div class="big-score"><b id="r-score">0.0</b><span>/10</span></div>
+          <div id="r-stars" class="stars"></div>
+          <div class="r-grid">
+            <div class="ok"><b id="r-correct">0</b><span>Correctos</span></div>
+            <div class="ko"><b id="r-wrong">0</b><span>Incorrectos</span></div>
+            <div><b id="r-pending">0</b><span>Sin resolver</span></div>
+            <div><b id="r-time">0:00</b><span>Tiempo</span></div>
+          </div>
+          <div id="r-gates" class="r-gates"></div>
+          <p id="r-best" class="best"></p>
+          <div class="r-actions">
+            <button id="btn-retry" class="btn ghost">REINTENTAR</button>
+            <button id="btn-next" class="btn">SIGUIENTE</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="menu" class="overlay">
+        <div class="card menu-card">
+          <div class="logo">
+            <div class="logo-dots"><i style="background:#36ddf4"></i><i style="background:#ffc93e"></i><i style="background:#ff7a5c"></i><i style="background:#3d8bff"></i></div>
+            <h1>CROWD<br />CONTROL</h1>
+          </div>
+          <p class="tagline">No controlas a las personas.<br />Controlas el entorno.</p>
+          <div id="level-list" class="level-list"></div>
+          <ol class="howto">
+            <li>Mira qué <b>salida</b> es el objetivo.</li>
+            <li>Coloca <b>barreras</b> (arrastra) y <b>flechas</b> (arrastra en la dirección).</li>
+            <li>Pulsa <b>Play</b>, observa el flujo y corrige.</li>
+          </ol>
+          <button id="btn-start" class="btn wide">JUGAR</button>
+          <p class="version" id="version"></p>
+        </div>
+      </section>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

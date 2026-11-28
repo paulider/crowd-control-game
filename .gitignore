@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-single/
+.vercel/
+.env
+.env.*
+*.log
+.DS_Store
+qa/screens/
